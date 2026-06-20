@@ -1,0 +1,729 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aristotle - Decision Coach</title>
+<style>
+:root{--bg:#0b0f15;--panel:#141a22;--panel2:#1b232e;--line:#2a333f;--txt:#eaf0f7;--muted:#93a1b2;--accent:#6ea8fe;--accent2:#7ee787;--warn:#f0883e;--bad:#f85149;--good:#3fb950;--purple:#bc8cff;--fs:16px}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--txt);font-size:var(--fs);min-height:100vh}
+a{color:var(--accent)}button{font-family:inherit}
+.btn{background:linear-gradient(135deg,var(--accent),var(--purple));color:#08101e;border:0;border-radius:11px;padding:12px 20px;font-weight:800;font-size:.93rem;cursor:pointer;transition:.14s;box-shadow:0 6px 18px -8px var(--accent)}
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--line);box-shadow:none}
+.btn.sm{padding:7px 12px;font-size:.8rem;border-radius:9px;box-shadow:none}
+.btn.big{padding:15px 26px;font-size:1.02rem}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.input,select,textarea{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:11px 13px;font-size:.95rem;margin:5px 0;font-family:inherit}
+.input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
+label.fld{display:block;font-size:.85rem;color:var(--muted);margin-top:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.muted{color:var(--muted);font-size:.85rem}
+.pill{font-size:.7rem;color:var(--accent2);border:1px solid var(--line);padding:3px 9px;border-radius:999px;background:#10241a}
+.pill.warn{color:var(--warn);background:#2a1d10}.pill.accent{color:var(--accent);background:#0f2038}.pill.bad{color:var(--bad);background:#2a1416}
+.chip{display:inline-block;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:7px 11px;font-size:.82rem;margin:3px;cursor:pointer;transition:.12s}
+.chip:hover{border-color:var(--accent);transform:translateY(-1px)}
+#topbar{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--line);background:rgba(20,26,34,.85);backdrop-filter:blur(8px);position:sticky;top:0;z-index:20}
+.logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--accent),var(--purple));display:flex;align-items:center;justify-content:center;font-weight:800;color:#08101e;cursor:pointer}
+#topbar .grow{flex:1}
+.wrap{max-width:1000px;margin:0 auto;padding:20px 22px 70px}
+h1{font-size:1.55rem;margin:0 0 4px;letter-spacing:-.01em}h2{font-size:1.1rem;margin:16px 0 8px}h3{font-size:.98rem;margin:0 0 8px}
+/* hero */
+.hero{position:relative;overflow:hidden;border-radius:22px;border:1px solid var(--line);padding:46px 34px 40px;margin:18px 0 18px;background:
+ radial-gradient(900px 380px at 12% -20%,rgba(110,168,254,.20),transparent 60%),
+ radial-gradient(700px 360px at 100% 0%,rgba(188,140,255,.18),transparent 55%),linear-gradient(180deg,#101722,#0c121a)}
+.hero .eyebrow{display:inline-block;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);border:1px solid var(--line);border-radius:999px;padding:5px 12px;margin-bottom:16px;background:rgba(110,168,254,.08)}
+.hero h1{font-size:2.6rem;line-height:1.08;margin:0 0 14px;max-width:18ch}
+.hero h1 .grad{background:linear-gradient(120deg,var(--accent),var(--accent2),var(--purple));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero p.sub{font-size:1.08rem;color:#c6d2df;max-width:60ch;line-height:1.55;margin:0 0 22px}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.hero .tiny{font-size:.8rem;color:var(--muted);margin-top:10px}
+@media(max-width:620px){.hero h1{font-size:1.9rem}.hero{padding:32px 20px}}
+.villains{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:8px}
+@media(max-width:720px){.villains{grid-template-columns:1fr 1fr}}
+.villains .v{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.villains .v b{display:block;font-size:.86rem;margin-bottom:3px}
+.howsteps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:720px){.howsteps{grid-template-columns:1fr 1fr}}
+.howsteps .h{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:13px}
+.howsteps .h .num{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--purple));color:#08101e;font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:7px}
+/* stepper */
+.stepper{display:flex;gap:6px;margin:14px 0 18px;flex-wrap:wrap}
+.stepper .s{flex:1;min-width:108px;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:.78rem;color:var(--muted);background:var(--panel);cursor:default}
+.stepper .s.active{border-color:var(--accent);color:var(--txt);background:#0f2038}
+.stepper .s.done{border-color:var(--good);color:var(--good)}
+.stepper .s b{display:block;font-size:.9rem;color:inherit}
+.bar{height:10px;background:#0a0e13;border-radius:6px;overflow:hidden;border:1px solid var(--line);margin:4px 0}
+.bar>i{display:block;height:100%;border-radius:6px;transition:width .35s ease}
+.opt-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:.86rem}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left}th{background:var(--panel2)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.slider-row{display:grid;grid-template-columns:170px 1fr 40px;gap:10px;align-items:center;margin:7px 0}
+@media(max-width:560px){.slider-row{grid-template-columns:1fr;gap:2px}}
+.val{font-weight:800;color:var(--accent)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--accent);padding:10px 16px;border-radius:10px;font-size:.85rem;opacity:0;transition:.3s;pointer-events:none;z-index:50}
+.toast.show{opacity:1}
+.win{border:1px solid var(--line);border-radius:13px;padding:14px;margin:8px 0;background:var(--panel2)}
+.win.lead{border-color:var(--accent2);box-shadow:0 0 0 1px rgba(126,231,135,.25) inset}
+.statgrid{display:flex;gap:12px;flex-wrap:wrap}
+.statgrid>div{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:10px 14px;min-width:108px}
+.statgrid .n{font-size:1.3rem;font-weight:800}.statgrid .l{font-size:.72rem;color:var(--muted)}
+details.card summary{cursor:pointer;font-weight:700}
+.tradeoff{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.tradeoff{grid-template-columns:1fr}}
+.gain{color:var(--good)}.give{color:var(--warn)}
+.hint{font-size:.8rem;color:var(--muted);margin-top:4px}
+.banner{border-radius:12px;padding:12px 14px;margin-bottom:14px;border:1px solid var(--line)}
+.banner.good{border-color:var(--good)}.banner.warn{border-color:var(--warn)}.banner.bad{border-color:var(--bad)}
+.delx{color:var(--bad);background:none;border:0;cursor:pointer;font-size:1rem}
+.toprow{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:720px){.toprow{grid-template-columns:1fr}}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{background:transparent;border:0;color:var(--muted);padding:8px 14px;cursor:pointer;font-size:.85rem}
+.seg button.on{background:linear-gradient(135deg,var(--accent),var(--purple));color:#08101e;font-weight:700}
+.fade{animation:fade .3s ease}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#stickybar{position:fixed;right:18px;bottom:18px;z-index:40}
+#stickybar:empty{display:none}
+#stickybar .btn{box-shadow:0 8px 24px -6px rgba(0,0,0,.6)}
+#app svg{max-width:100%;height:auto}
+@media(max-width:560px){.wrap{padding:16px 14px 96px}.hero{padding:26px 16px}.toprow{gap:10px}}
+.hidden{display:none!important}
+button:focus-visible,summary:focus-visible,.seg button:focus-visible,.chip:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+details.card>summary{list-style:none;padding:2px 0}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary::before{content:"▸";display:inline-block;color:var(--accent);margin-right:8px;transition:transform .15s}
+details.card[open]>summary::before{transform:rotate(90deg)}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs .t{flex:1;text-align:center;padding:10px;border:1px solid var(--line);border-radius:9px;cursor:pointer;color:var(--muted);font-size:.9rem}
+.tabs .t.active{border-color:var(--accent);color:var(--txt);background:#0f2038}
+</style></head>
+<body>
+<div id="topbar">
+  <div class="logo" onclick="go('hero')">A</div>
+  <b>Aristotle</b> <span class="pill accent">Decision Coach</span>
+  <div class="grow"></div>
+  <div id="topright" class="row" style="gap:8px"></div>
+</div>
+<div class="wrap" id="app"></div>
+<div id="stickybar"></div>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const DB={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set:(k,v)=>localStorage.setItem(k,JSON.stringify(v))};
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1900);}
+function uid(){return Math.random().toString(36).slice(2,8);}
+const esc=s=>String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function safeScroll(){try{window.scrollTo(0,0);}catch(e){}}
+
+/* ===================== AUTH ===================== */
+let CUR=null,AUTHMODE='login';
+function users(){return DB.get('dc_users',{});}
+function JKEY(){return 'dc_journal_'+(CUR&&!CUR.guest?CUR.u:'guest');}
+function renderTop(){const t=$("topright");if(!t)return;
+ if(CUR&&!CUR.guest){t.innerHTML=`<span class="muted" style="margin-right:2px">Hi, ${esc(CUR.name||CUR.u)}</span>`+
+   `<button class="btn ghost sm" onclick="go('journal')">📓 My decisions</button>`+
+   `<button class="btn ghost sm" onclick="startScratch()">＋ New</button>`+
+   `<button class="btn ghost sm" onclick="logout()">Sign out</button>`;}
+ else{t.innerHTML=`<button class="btn ghost sm" onclick="go('journal')">📓 My decisions</button>`+
+   `<button class="btn ghost sm" onclick="startScratch()">＋ New</button>`+
+   `<button class="btn sm" onclick="showAuth()">Sign in to save</button>`;}}
+function showAuth(){CUR=null;renderTop();AUTHMODE='login';if($('stickybar'))$('stickybar').innerHTML='';
+ $("app").innerHTML=`<div class="fade">
+   <div class="hero" style="text-align:center;padding:40px 26px 34px">
+     <div class="logo" style="margin:0 auto 12px;width:48px;height:48px;font-size:1.5rem">A</div>
+     <h1 style="margin:0 0 8px;font-size:2rem">Aristotle - Decision Coach</h1>
+     <p class="sub" style="margin:0 auto">Sign in to save your decisions privately on this device. Big choices, structured - you decide.</p>
+   </div>
+   <div class="card" style="max-width:440px;margin:0 auto">
+     <div class="tabs"><div class="t active" id="tabLogin" onclick="authTab('login')">Log in</div><div class="t" id="tabSignup" onclick="authTab('signup')">Sign up</div></div>
+     <div id="suName" class="hidden"><label class="fld">Your name</label><input class="input" id="aName" placeholder="e.g. Sid"></div>
+     <label class="fld">Username</label><input class="input" id="aUser" placeholder="username" autocomplete="username">
+     <label class="fld">Password</label><input class="input" id="aPw" type="password" placeholder="••••••" autocomplete="current-password">
+     <div class="banner bad" id="authMsg" style="display:none"></div>
+     <button class="btn" style="width:100%;margin-top:14px" id="authBtn" onclick="doAuth()">Log in</button>
+     <div style="text-align:center;margin-top:12px"><a href="#" onclick="guest();return false">or explore as a guest →</a></div>
+     <div class="muted" style="text-align:center;margin-top:8px">Runs entirely in your browser. Your account and decisions never leave this device.</div>
+   </div></div>`;}
+function authTab(m){AUTHMODE=m;$("tabLogin").classList.toggle('active',m==='login');$("tabSignup").classList.toggle('active',m==='signup');
+ $("suName").classList.toggle('hidden',m!=='signup');$("authBtn").textContent=m==='login'?'Log in':'Create account';
+ const msg=$("authMsg");if(msg)msg.style.display='none';}
+function doAuth(){const u=($("aUser").value||'').trim().toLowerCase();const pw=$("aPw").value||'';const U=users();const msg=$("authMsg");
+ const err=t=>{msg.style.display='block';msg.textContent=t;};
+ if(!u||!pw){err('Enter a username and password.');return;}
+ if(AUTHMODE==='signup'){const name=($("aName").value||'').trim();if(!name){err('Enter your name.');return;}
+   if(U[u]){err('That username is taken - try logging in.');return;}U[u]={pw,name};DB.set('dc_users',U);CUR={u,name};}
+ else{if(!U[u]||U[u].pw!==pw){err('Wrong username or password.');return;}CUR={u,name:U[u].name};}
+ DB.set('dc_session',u);renderTop();S=blankState();render();safeScroll();toast('Welcome, '+CUR.name+'!');}
+function guest(){CUR={u:'guest',name:'Guest',guest:true};DB.set('dc_session',null);renderTop();S=blankState();render();safeScroll();}
+function logout(){CUR={u:'guest',name:'Guest',guest:true};DB.set('dc_session',null);S=blankState();renderTop();render();safeScroll();toast('Signed out');}
+function boot(){const s=DB.get('dc_session',null);const U=users();if(s&&U[s]){CUR={u:s,name:U[s].name};}else{CUR={u:'guest',name:'Guest',guest:true};}renderTop();render();}
+
+/* ---------- archetypes ---------- */
+const TYPES={
+ "grad-job-startup":{label:"Grad school vs. Job vs. Startup",
+   options:["Grad school","Take the job","Start a startup"],
+   criteria:[["Long-term earning",4,"long"],["Learning & growth",4,"long"],["Financial risk now",3,"short"],["Freedom & control",3,"short"],["Stress & wellbeing",3,"short"],["Meaning & passion",3,"long"]],
+   hidden:["Opportunity cost (the salary/experience you give up)","Reversibility (how hard is this to undo in 1 year?)","Debt and runway (months you can survive with no income)","Who else this affects (partner, family, dependents)","The 10-year view, not just the next 12 months"]},
+ "offer-a-b":{label:"Two job offers",
+   options:["Offer A","Offer B"],
+   criteria:[["Total comp",4,"short"],["Growth & mentorship",4,"long"],["Team & manager",3,"short"],["Work-life balance",3,"short"],["Location / commute",2,"short"],["Job security",3,"long"]],
+   hidden:["Total comp, not base salary (bonus, equity, benefits, cost of living)","Who your manager is (the #1 predictor of a good first job)","Reversibility - which door is easier to re-open later?","What you'll learn that compounds for the next 5 years","Worst realistic case at each - could you live with it?"]},
+ "move-city":{label:"Move for an opportunity vs. stay",
+   options:["Move","Stay"],
+   criteria:[["Career opportunity",4,"long"],["Cost of living",3,"short"],["Relationships & support",4,"short"],["Lifestyle & happiness",3,"short"],["Financial cost of moving",2,"short"],["Long-term doors opened",3,"long"]],
+   hidden:["Support network you'd leave behind (hard to rebuild)","Cost of living, not just salary (rent, taxes, transport)","Reversibility - can you move back if it doesn't work?","Who else is affected by the move","The 2-year regret test - which choice would you regret more?"]},
+ "degree-bootcamp":{label:"Degree vs. Bootcamp vs. Self-taught",
+   options:["Degree","Bootcamp","Self-taught"],
+   criteria:[["Cost & debt",4,"short"],["Time to a job",3,"short"],["Depth of learning",3,"long"],["Signal to employers",3,"long"],["Flexibility",2,"short"],["Risk of not finishing",3,"short"]],
+   hidden:["Opportunity cost (years of earning you defer)","Total debt vs. realistic starting salary","Self-discipline needed (be honest about completion risk)","What employers in YOUR target field actually require","Reversibility - can you add the others later?"]},
+ "custom":{label:"Something else (I'll define it)",
+   options:["Option 1","Option 2"],
+   criteria:[["What matters most",4,"long"],["A second factor",3,"short"],["A third factor",2,"short"]],
+   hidden:["Opportunity cost - what you give up by choosing","Reversibility - how hard is this to undo?","The worst realistic outcome - can you live with it?","Who else this decision affects","Short-term vs. long-term view"]}
+};
+const SAMPLE={decision:"Take the Austin job offer now, or finish my master's first?",type:"grad-job-startup",horizon:"base",
+ optNames:["Take the job","Finish the master's","Defer & do both later"],
+ // ratings keyed by option index -> criterion index
+ r:[[6,5,8,7,6,6],[8,9,4,5,5,8],[6,7,6,6,5,6]], conf:[0.7,0.6,0.55]};
+const SAMPLE_AGENTS={
+ blind_spots:[
+  "Opportunity cost: the year of salary and seniority you give up by delaying work.",
+  "Reversibility: leaving a job for a master's later is usually easier than leaving a program for this exact offer.",
+  "Who else this affects: a partner or family relying on near-term income.",
+  "Runway: how many months you could cover with no salary while studying."],
+ tradeoffs:{
+  gains:["Immediate income and real-world experience.","Lower financial risk over the next year.","More day-to-day freedom and momentum."],
+  gives_up:["A credential that lifts long-term earning.","A focused year of deep learning and growth.","Some of the long-term meaning you attach to the degree."]},
+ premortem:[
+  "A year in, the role plateaus and you regret not having the degree that opens senior doors.",
+  "The pace leads to burnout, and going back to study later proves harder than planned.",
+  "The master's place you turned down is not offered again on the same terms."]};
+
+let S=blankState();
+function blankState(){return {step:0,decision:"",type:"",story:"",_setup:null,_sample:false,options:[],criteria:[],ratings:{},conf:{},leaning:null,committed:null,because:"",changeMind:"",premortem:"",horizon:"base",_stress:null};}
+
+/* ===================== ROUTER ===================== */
+function go(v){if(v==='hero'){S.step=0;render();safeScroll();return;}if(v==='journal'){renderJournal();return;}render();}
+function startScratch(){S=blankState();S.step=1;render();safeScroll();}
+function setSticky(html){var b=$("stickybar");if(b)b.innerHTML=html||'';}
+function render(){
+ if(!CUR){showAuth();return;}
+ if(S.step===0){$("app").innerHTML=viewHero();setSticky('');return;}
+ setSticky(S.step===4?(S._sample?'<button class="btn" onclick="startScratch()">Start my own decision →</button>':'<button class="btn" onclick="S.step=5;render();safeScroll()">Make my call →</button>'):(S.step===3?'<button class="btn" onclick="S.step=4;render();safeScroll()">See my results →</button>':''));
+ const steps=["Frame","Weigh","Estimate","Reason","Decide"];
+ const stp=`<div class="stepper">${steps.map((t,i)=>{const n=i+1;const cls=S.step===n?'active':(S.step>n?'done':'');return `<div class="s ${cls}"><span class="muted">Step ${n}${S.step>n?' ✓':''}</span><b>${t}</b></div>`;}).join('')}</div>`;
+ let body="";
+ if(S.step===1)body=viewFrame();else if(S.step===2)body=viewWeigh();else if(S.step===3)body=viewEstimate();
+ else if(S.step===4)body=viewReason();else if(S.step===5)body=viewDecide();
+ $("app").innerHTML='<div class="fade">'+stp+body+'</div>';
+ if(S.step===4&&!S._sample)liveAgents();
+}
+
+/* ===================== HERO ===================== */
+function viewHero(){
+ const j=DB.get(JKEY(),[]);
+ return `<div class="fade">
+ <div class="hero">
+   <span class="eyebrow">AI decision coach · built on the science of how decisions fail</span>
+   <h1>Stop guessing. <span class="grad">See what your big decision really comes down to.</span></h1>
+   <p class="sub">For the hard, messy choices: take the job or finish the degree, move or stay, startup or safe. Aristotle finds the one factor your choice turns on (we call it the Hinge), shows how solid the choice really is, and surfaces what you missed. It never picks for you. You decide, with a clear head.</p>
+   <div class="cta">
+     <button class="btn big" onclick="loadSample()">▶ Try a sample decision (60 sec)</button>
+     <button class="btn ghost big" onclick="startScratch()">Start with my own →</button>
+   </div>
+   <div class="tiny">Free · no sign-up needed · runs in your browser · nothing leaves your device${j.length?` · you have ${j.length} saved decision${j.length>1?'s':''}`:''}</div>
+   <div class="row" style="margin-top:12px;gap:6px">
+     <span class="chip" style="cursor:default">🧭 WRAP method</span>
+     <span class="chip" style="cursor:default">☠️ Premortem (HBR 2007)</span>
+     <span class="chip" style="cursor:default">📊 Multi-criteria analysis</span>
+   </div>
+ </div>
+ <div class="card">
+   <h3>Built on the science of how decisions fail</h3>
+   <div class="muted" style="margin-bottom:10px">Every step fights one of the four “villains of decision-making” (Heath, <i>Decisive</i>):</div>
+   <div class="villains">
+     <div class="v"><b style="color:var(--accent)">Widen</b><span class="muted">beats narrow framing. More options, plus a blind-spot radar</span></div>
+     <div class="v"><b style="color:var(--good)">Reality-test</b><span class="muted">beats confirmation bias. A transparent score, plus a what-if stress test</span></div>
+     <div class="v"><b style="color:var(--purple)">Attain distance</b><span class="muted">beats short-term emotion. A 10-year regret lens</span></div>
+     <div class="v"><b style="color:var(--warn)">Prepare to be wrong</b><span class="muted">beats overconfidence. A premortem, plus a fragility score</span></div>
+   </div>
+ </div>
+ <div class="card">
+   <h3>How it works</h3>
+   <div class="howsteps">
+     <div class="h"><div class="num">1</div><b>Frame</b><div class="muted">name the decision, options & constraints</div></div>
+     <div class="h"><div class="num">2</div><b>Weigh & rate</b><div class="muted">what matters, and how each option delivers</div></div>
+     <div class="h"><div class="num">3</div><b>Reason</b><div class="muted">the hinge, fragility, tradeoffs, stress-test</div></div>
+     <div class="h"><div class="num">4</div><b>Decide</b><div class="muted">you commit, in your own words</div></div>
+   </div>
+   <div class="row" style="margin-top:14px"><button class="btn" onclick="loadSample()">▶ See it on a real decision</button>${j.length?`<button class="btn ghost" onclick="go('journal')">📓 My decisions</button>`:''}</div>
+ </div>
+ <details class="card"><summary>ℹ️ Why this is AI - and not a pros/cons list</summary>
+   <p class="muted" style="margin-top:8px">A list does arithmetic. The hard part of a real decision is three things it can't do: surface considerations you didn't think to list, handle uncertainty honestly, and show which single factor is actually driving your choice. Aristotle is a <b>hybrid</b> - a transparent rules engine (a weighted model + sensitivity analysis) does the auditable math so nothing is a black box, and a generative layer reads your situation to surface blind spots and explain the tradeoffs. The engine does the math; <b>you</b> make the call.</p>
+ </details>
+ </div>`;
+}
+function loadSample(){
+ S=blankState();S.decision=SAMPLE.decision;S.type=SAMPLE.type;const T=TYPES[SAMPLE.type];
+ S.options=SAMPLE.optNames.map(n=>({id:uid(),name:n}));
+ S.criteria=T.criteria.map(c=>({id:uid(),name:c[0],weight:c[1],horizon:c[2]}));
+ S.ratings={};S.conf={};
+ S.options.forEach((o,oi)=>{S.ratings[o.id]={};S.criteria.forEach((c,ci)=>S.ratings[o.id][c.id]=SAMPLE.r[oi][ci]);S.conf[o.id]=SAMPLE.conf[oi];});
+ S._sample=true;S.step=4;render();safeScroll();toast('Loaded a sample decision - explore the reasoning');
+}
+
+/* ===================== STEP 1: FRAME ===================== */
+function viewFrame(){
+ return `
+ <div class="card">
+   <h1>Tell Aristotle your decision</h1>
+   <div class="muted">Step 1 of 5. Tell Aristotle your decision in your own words, like texting a friend. It reads what you wrote and sets up your options and what matters. You can edit everything, and it never picks for you.</div>
+   <label class="fld">Describe your decision (a sentence or two)</label>
+   <textarea class="input" id="fStory" rows="3" placeholder="e.g. I have a $75k job offer in Austin that expires in two weeks, but I also got into a one-year master's. I am torn between earning now and the degree.">${esc(S.story||'')}</textarea>
+   <button class="btn" id="goBtn" style="margin-top:12px" onclick="extractAndSetup()">✨ Let Aristotle set it up →</button>
+   <div class="hint">The Intake agent reads your story and pulls out your options and the factors that matter, including ones you did not name.${AGENTS_API?' It runs on a live LLM.':' On-device rules here; the live LLM runs when connected.'}</div>
+   <details style="margin-top:14px"><summary class="muted" style="cursor:pointer">or set it up manually</summary>
+     <label class="fld">In one line, what are you deciding?</label>
+     <textarea class="input" id="fDecision" rows="2" placeholder="e.g. Take the Austin job, or finish my master's?">${esc(S.decision)}</textarea>
+     <label class="fld">What kind of decision is this?</label>
+     <select id="fType">${Object.keys(TYPES).map(k=>`<option value="${k}" ${S.type===k?'selected':''}>${TYPES[k].label}</option>`).join('')}</select>
+     <button class="btn ghost sm" style="margin-top:12px" onclick="submitFrame()">Next: the options →</button>
+   </details>
+ </div>`;
+}
+function submitFrame(){
+ S.decision=$("fDecision").value.trim();const t=$("fType").value;
+ if(!S.decision){toast('Tell Aristotle what you are deciding.');return;}
+ if(t!==S.type||!S.options.length){S.type=t;const T=TYPES[t];
+   S.options=T.options.map(n=>({id:uid(),name:n}));
+   S.criteria=T.criteria.map(c=>({id:uid(),name:c[0],weight:+c[1]||3,horizon:c[2]||'short'}));
+   S.ratings={};S.conf={};
+   S.options.forEach(o=>{S.ratings[o.id]={};S.criteria.forEach(c=>S.ratings[o.id][c.id]=5);S.conf[o.id]=0.6;});}
+ S.step=2;render();safeScroll();
+}
+
+function extractAndSetup(){
+ const story=(($("fStory")&&$("fStory").value)||'').trim();
+ if(!story){toast('Describe your decision first.');return;}
+ S.story=story;
+ if(!AGENTS_API){return applyLocalExtract(story);}
+ const b=$("goBtn");if(b){b.textContent='Reading your story...';b.disabled=true;}
+ fetch(AGENTS_API,{method:'POST',body:JSON.stringify({mode:'extract',text:story})})
+  .then(r=>r.json()).then(d=>{
+    if(d&&!d.error&&d.options&&d.options.length>=2&&d.factors&&d.factors.length>=2){applyExtract(d,story);}
+    else{applyLocalExtract(story);}
+  }).catch(function(){applyLocalExtract(story);});
+}
+function applyExtract(d,story){
+ S.story=story;
+ S.decision=(d.decision&&d.decision.trim())||(story.length>120?story.slice(0,117)+'...':story);
+ S.type=detectType(story);
+ S.options=d.options.slice(0,4).map(n=>({id:uid(),name:xTitle(n)}));
+ S.criteria=d.factors.slice(0,6).map(f=>({id:uid(),name:xTitle(f.name),weight:Math.max(1,Math.min(5,(+f.weight||3))),horizon:(f.horizon==='long'?'long':'short')}));
+ S.ratings={};S.conf={};
+ S.options.forEach(o=>{S.ratings[o.id]={};S.criteria.forEach(c=>S.ratings[o.id][c.id]=5);S.conf[o.id]=0.6;});
+ S._setup={type:TYPES[S.type].label,optsFromText:true,bumped:[],ai:true};
+ S.step=2;render();safeScroll();toast('The Intake agent read your story and set it up - edit anything.');
+}
+function applyLocalExtract(story){
+ S.story=story;S.decision=story.length>120?story.slice(0,117)+'...':story;
+ const t=detectType(story);S.type=t;const T=TYPES[t];
+ const opts=extractOptions(story);
+ const names=(opts&&opts.length>=2)?opts.slice(0,4):T.options.slice();
+ S.options=names.map(n=>({id:uid(),name:n}));
+ S.criteria=T.criteria.map(c=>({id:uid(),name:c[0],weight:(+c[1]||3),horizon:c[2]||'short'}));
+ const bumped=bumpFactors(story);
+ S.ratings={};S.conf={};
+ S.options.forEach(o=>{S.ratings[o.id]={};S.criteria.forEach(c=>S.ratings[o.id][c.id]=5);S.conf[o.id]=0.6;});
+ S._setup={type:T.label,optsFromText:!!(opts&&opts.length>=2),bumped:bumped};
+ S.step=2;render();safeScroll();toast('Aristotle set up your decision - edit anything.');
+}
+function detectType(t){t=(t||'').toLowerCase();
+ if(/two (job )?offers|job offers|both offers|offer a|offer b/.test(t))return 'offer-a-b';
+ if(/bootcamp|self ?taught|self-?taught/.test(t)||(/degree|college|university/.test(t)&&/bootcamp|self|online|course/.test(t)))return 'degree-bootcamp';
+ if((/master|grad school|graduate|phd/.test(t)&&/job|offer|work|startup|salary/.test(t))||(/startup|found/.test(t)&&/job|offer|salary|safe/.test(t)))return 'grad-job-startup';
+ if(/move|relocat|moving|another city|two cities|new city/.test(t))return 'move-city';
+ if(/offer/.test(t)&&/(two|both| vs | versus | or |first|second|a or b)/.test(t))return 'offer-a-b';
+ if(/ vs | versus /.test(t))return 'offer-a-b';
+ return 'custom';
+}
+function xTitle(z){return (z||'').trim().replace(/\s+/g,' ').replace(/^[a-z]/,function(c){return c.toUpperCase();});}
+function xClip(z){z=xTitle(z).replace(/^(should i|do i|whether to|i am torn between|im torn between|deciding|decide)\s+/i,'');z=z.replace(/^[a-z]/,function(c){return c.toUpperCase();});return z.length>38?z.slice(0,36)+'...':z;}
+function extractOptions(t){t=(t||'').replace(/[\?\.]+$/,'').trim();var m;
+ m=t.match(/between\s+(.+?)\s+and\s+(.+)$/i);if(m)return [xClip(m[1]),xClip(m[2])];
+ m=t.match(/(.+?)\s+(?:vs\.?|versus)\s+(.+)$/i);if(m)return [xClip(m[1]),xClip(m[2])];
+ m=t.match(/(.+?),?\s+or\s+(.+)$/i);if(m){var a=xClip(m[1]),b=xClip(m[2]);if(a.split(' ').length<=7&&b.split(' ').length<=7)return [a,b];}
+ return null;
+}
+function bumpFactors(t){t=(t||'').toLowerCase();var map=[['money|salary|pay|comp|financ|afford|cost|debt',/earning|comp|cost|debt|financ|money|pay/i],['grow|learn|career|skill|develop',/grow|learn|career|develop|depth/i],['family|partner|spouse|kid|parent|relationship',/relationship|family|who|support/i],['stress|wellbeing|health|burnout|happy|happi',/stress|wellbeing|happ|lifestyle/i],['risk|secure|stable|stability|safe',/risk|secur|stab/i],['location|city|commute|relocat|move',/location|cost of living|commute|doors/i],['passion|meaning|love|purpose|excit',/meaning|passion|freedom/i]];
+ var bumped=[];map.forEach(function(p){if(new RegExp(p[0]).test(t)){S.criteria.forEach(function(c){if(p[1].test(c.name)&&c.weight<5){c.weight=Math.min(5,c.weight+1);if(bumped.indexOf(c.name)<0)bumped.push(c.name);}});}});
+ return bumped;
+}
+/* ===================== STEP 2: WEIGH ===================== */
+function viewWeigh(){
+ return `
+ <div class="card">
+   <h1>Your options &amp; what matters</h1>
+   <div class="muted">"${esc(S.decision)}"</div>
+   ${S._setup?`<div class="banner good" style="margin-top:8px"><b>🤖 Intake agent:</b> read your situation and set it up as <b>${esc(S._setup.type)}</b>${S._setup.optsFromText?', pulling your options from your words':''}${S._setup.bumped&&S._setup.bumped.length?`, and weighted <b>${S._setup.bumped.map(esc).join(', ')}</b> higher because you mentioned them`:''}. Edit anything below.</div>`:''}
+   <h2>The paths you're choosing between</h2>
+   <div id="optList">${S.options.map(o=>`<div class="opt-row"><input class="input" style="margin:0" value="${esc(o.name)}" onchange="editOpt('${o.id}',this.value)"><button class="delx" title="remove" onclick="delOpt('${o.id}')">✕</button></div>`).join('')}</div>
+   <button class="btn sm ghost" style="margin-top:8px" onclick="addOpt()">＋ Add an option</button>
+   <h2 style="margin-top:18px">What matters to you - and how much</h2>
+   <div class="muted">Drag each slider: 0 = ignore this, 3 = matters, 5 = critical.</div>
+   <div class="muted">This is the heart of the decision. Two people facing the same choice should weigh these differently.</div>
+   <div id="critList" style="margin-top:10px">${S.criteria.map(critSlider).join('')}</div>
+   <div class="row" style="margin-top:8px"><input class="input" id="newCrit" placeholder="Add your own factor (e.g. closeness to family)" style="max-width:340px;margin:0"><button class="btn sm ghost" onclick="addCrit()">＋ Add factor</button></div>
+   ${hiddenBlock()}
+   <div class="row" style="margin-top:16px"><button class="btn ghost" onclick="S.step=1;render()">← Back</button><button class="btn" onclick="gotoEstimate()">Next: rate each option →</button></div>
+ </div>`;
+}
+function critSlider(c){return `<div class="slider-row"><span>${esc(c.name)} <button class="delx" style="font-size:.8rem" onclick="delCrit('${c.id}')">✕</button></span>
+   <input type="range" min="0" max="5" step="1" value="${c.weight}" oninput="setWeight('${c.id}',this.value);this.nextElementSibling.textContent=this.value">
+   <span class="val">${c.weight}</span></div>`;}
+function hiddenBlock(){
+ const T=TYPES[S.type];if(!T)return"";
+ const have=S.criteria.map(c=>c.name.toLowerCase());
+ const miss=T.hidden.filter(h=>{const key=h.split('(')[0].trim().toLowerCase();return !have.some(n=>key.includes(n)||n.includes(key.split(' ')[0]));});
+ if(!miss.length)return"";
+ return `<div class="card" style="border-color:var(--purple);margin-top:16px"><h3>🧭 Blind-spot radar: considerations people miss here</h3>
+   <div class="muted">You didn't weigh these. Add any that matter (this is the “widen your options” move that beats narrow framing):</div>
+   <div style="margin-top:8px">${miss.map((h,i)=>`<span class="chip" onclick="addHidden(${i})">＋ ${esc(h)}</span>`).join('')}</div></div>`;
+}
+function missList(){const T=TYPES[S.type];const have=S.criteria.map(c=>c.name.toLowerCase());
+ return T.hidden.filter(h=>{const key=h.split('(')[0].trim().toLowerCase();return !have.some(n=>key.includes(n)||n.includes(key.split(' ')[0]));});}
+function addHidden(i){const h=missList()[i];if(!h)return;const name=h.split('(')[0].trim();
+ const c={id:uid(),name:name,weight:3,horizon:'long'};S.criteria.push(c);S.options.forEach(o=>S.ratings[o.id][c.id]=5);toast('Added: '+name);render();}
+function editOpt(id,v){const o=S.options.find(x=>x.id===id);if(o)o.name=v.trim()||o.name;}
+function delOpt(id){if(S.options.length<=2){toast('You need at least two options.');return;}S.options=S.options.filter(o=>o.id!==id);delete S.ratings[id];delete S.conf[id];render();}
+function addOpt(){const o={id:uid(),name:'New option'};S.options.push(o);S.ratings[o.id]={};S.criteria.forEach(c=>S.ratings[o.id][c.id]=5);S.conf[o.id]=0.6;render();}
+function setWeight(id,v){const c=S.criteria.find(x=>x.id===id);if(c)c.weight=+v;}
+function delCrit(id){if(S.criteria.length<=2){toast('Keep at least two factors.');return;}S.criteria=S.criteria.filter(c=>c.id!==id);S.options.forEach(o=>delete S.ratings[o.id][id]);render();}
+function addCrit(){const v=$("newCrit").value.trim();if(!v)return;const c={id:uid(),name:v,weight:3,horizon:'short'};S.criteria.push(c);S.options.forEach(o=>S.ratings[o.id][c.id]=5);render();}
+function gotoEstimate(){if(S.criteria.every(c=>c.weight===0)){toast('Give at least one factor some weight.');return;}S.step=3;render();safeScroll();}
+
+/* ===================== STEP 3: ESTIMATE ===================== */
+function viewEstimate(){
+ const rows=S.criteria.map(c=>`<tr><td>${esc(c.name)} <span class="muted">(weight ${c.weight})</span></td>${S.options.map(o=>`<td><div class="slider-row" style="grid-template-columns:1fr 34px;margin:0"><input type="range" min="0" max="10" step="1" value="${S.ratings[o.id][c.id]}" oninput="setRate('${o.id}','${c.id}',this.value);this.nextElementSibling.textContent=this.value"><span class="val">${S.ratings[o.id][c.id]}</span></div></td>`).join('')}</tr>`).join('');
+ const conf=S.options.map(o=>`<div class="slider-row"><span>${esc(o.name)} - how sure are your estimates?</span><input type="range" min="0.2" max="1" step="0.1" value="${S.conf[o.id]}" oninput="S.conf['${o.id}']=+this.value;this.nextElementSibling.textContent=Math.round(this.value*100)+'%'"><span class="val">${Math.round(S.conf[o.id]*100)}%</span></div>`).join('');
+ return `
+ <div class="card">
+   <h1>Rate each option, honestly</h1>
+   <div class="muted">For each factor, how well does each option deliver? 0 = terrible, 10 = excellent. These are <b>your</b> estimates - Aristotle won't invent numbers about your life.</div>
+   <div style="overflow-x:auto;margin-top:12px"><table><tr><th>Factor</th>${S.options.map(o=>`<th>${esc(o.name)}</th>`).join('')}</tr>${rows}</table></div>
+   <h2 style="margin-top:18px">How confident are you?</h2>
+   <div class="muted">If you're guessing, say so. Aristotle shows wider uncertainty and flags a close call instead of faking confidence.</div>
+   <div style="margin-top:8px">${conf}</div>
+   <div class="row" style="margin-top:16px"><button class="btn ghost" onclick="S.step=2;render()">← Back</button><button class="btn" onclick="S.step=4;render();safeScroll()">See the reasoning →</button></div>
+ </div>`;
+}
+function setRate(o,c,v){S.ratings[o][c]=+v;}
+
+/* ===================== ENGINE ===================== */
+function hWeight(c){if(S.horizon==='long')return c.weight*(c.horizon==='long'?1.7:0.8);if(S.horizon==='short')return c.weight*(c.horizon==='short'?1.7:0.8);return c.weight;}
+function scoreOf(oid,useHorizon){const W=S.criteria;const tw=W.reduce((a,c)=>a+(useHorizon?hWeight(c):c.weight),0)||1;
+ return W.reduce((a,c)=>a+(useHorizon?hWeight(c):c.weight)*(S.ratings[oid][c.id]??5),0)/tw;}
+function rankAll(useHorizon){return S.options.map(o=>({o,score:scoreOf(o.id,useHorizon)})).sort((a,b)=>b.score-a.score);}
+function band(oid){const c=S.conf[oid]??0.6;const spread=(1-c)*2.2;const s=scoreOf(oid,true);return{lo:Math.max(0,s-spread),hi:Math.min(10,s+spread),s};}
+function decidingFactor(){const baseRank=rankAll(true);if(baseRank.length<2)return null;const leader=baseRank[0].o.id;let best=null;
+ const base=S.criteria.map(c=>({...c}));
+ S.criteria.forEach((c,idx)=>{for(let dw=1;dw<=5;dw++){[c.weight+dw,c.weight-dw].forEach(nw=>{if(nw<0||nw>5)return;
+   const old=S.criteria[idx].weight;S.criteria[idx].weight=nw;const r=rankAll(true);S.criteria[idx].weight=old;
+   if(r[0].o.id!==leader){const delta=Math.abs(nw-old);if(!best||delta<best.delta)best={crit:c,delta,dir:nw>old?'more':'less'};}});}});
+ return best;}
+function pairHinge(){const rank=rankAll(true);if(rank.length<2||S.criteria.length<2)return null;const leader=rank[0].o.id;const C=S.criteria;let best=null;
+ for(let i=0;i<C.length;i++)for(let j=i+1;j<C.length;j++){for(const di of [-2,-1,1,2])for(const dj of [-2,-1,1,2]){const wi=C[i].weight+di,wj=C[j].weight+dj;if(wi<0||wi>5||wj<0||wj>5)continue;
+   const oi=C[i].weight,oj=C[j].weight;C[i].weight=wi;C[j].weight=wj;const r=rankAll(true);C[i].weight=oi;C[j].weight=oj;
+   if(r[0].o.id!==leader){const cost=Math.abs(di)+Math.abs(dj);if(!best||cost<best.cost)best={a:C[i].name,b:C[j].name,cost};}}}
+ return best;}
+function scenarioTest(){const rank=rankAll(true);if(!rank.length)return null;const lead=rank[0];let topC=null,topV=-1;
+ S.criteria.forEach(c=>{const v=c.weight*((S.ratings[lead.o.id][c.id])!=null?S.ratings[lead.o.id][c.id]:5);if(v>topV){topV=v;topC=c;}});
+ if(!topC)return null;const old=(S.ratings[lead.o.id][topC.id])!=null?S.ratings[lead.o.id][topC.id]:5;const lo=Math.max(0,Math.round(old*0.8));
+ S.ratings[lead.o.id][topC.id]=lo;const r=rankAll(true);S.ratings[lead.o.id][topC.id]=old;
+ return{factor:topC.name,from:old,to:lo,lead:lead.o.name,flipped:r[0].o.id!==lead.o.id,newLeader:r[0].o.name};}
+function challengeAssumptions(){const rank=rankAll(true);const lead=rank[0];if(!lead)return [];const to=tradeoffs(lead.o.id);const out=[];
+ if(to.gains[0])out.push("You rated "+lead.o.name+" high on "+to.gains[0].name+". What concrete evidence backs that? Write one fact that would prove it and one that would disprove it.");
+ if(to.gives[0])out.push("You are accepting weak "+to.gives[0].name+" with "+lead.o.name+". Will that still be acceptable a year from now, or are you discounting it because you want this option?");
+ const T=TYPES[S.type];if(T&&T.hidden&&T.hidden[0])out.push("Have you accounted for: "+T.hidden[0]+"? People usually assume it away.");
+ if(S.options.some(function(x){return (S.conf[x.id]||0.6)<0.5;}))out.push("Some ratings are low-confidence guesses. Which single number, if wrong, would change your answer most? Go verify that one.");
+ return out.slice(0,4);}
+function simulateStakeholders(){const rank=rankAll(true);const lead=rank[0];if(!lead)return [];const to=tradeoffs(lead.o.id);const weak=to.gives[0]?to.gives[0].name:"something you value";
+ const T=TYPES[S.type];var affects="the people close to you";if(T&&T.hidden){var h=T.hidden.find(function(x){return /who else|affect|partner|family|support/i.test(x);});if(h)affects=h;}
+ return [{who:"Your future self (10 years on)",say:"Looking back, will I be glad I chose "+lead.o.name+", or will the weak "+weak+" have compounded into a regret? Picture an ordinary Tuesday, not the highlight reel."},
+  {who:"A trusted mentor",say:"Have you actually spoken to someone who chose "+lead.o.name+"? Ask them the one thing they wish they had known. Do not decide on imagination alone."},
+  {who:"Someone affected",say:"This touches more than you: "+affects+". Have you asked them how it lands, instead of assuming they are on board?"}];}
+function auditBias(){const out=[];const rank=rankAll(true);const lead=rank[0];if(!lead)return out;
+ const rr=S.criteria.map(function(c){return (S.ratings[lead.o.id][c.id]!=null?S.ratings[lead.o.id][c.id]:5);});const hi=rr.filter(function(x){return x>=8;}).length;
+ if(S.criteria.length>=3&&hi/S.criteria.length>=0.7)out.push("Halo effect: you rated "+lead.o.name+" high on almost everything. Real options have real downsides - name the one thing "+lead.o.name+" is genuinely worse at.");
+ if(rank.length>=2&&Math.abs(rank[0].score-rank[rank.length-1].score)<0.6)out.push("Hard to separate: your options score almost the same. You may be missing a factor that truly distinguishes them - add it in step 2.");
+ const fr=fragility();const avgConf=S.options.reduce(function(a,x){return a+(S.conf[x.id]||0.6);},0)/Math.max(1,S.options.length);
+ if(avgConf>=0.8&&fr.score<55)out.push("Overconfidence check: you marked high confidence, but the result is "+fr.label.toLowerCase()+". Either your inputs deserve less certainty, or the call is closer than it feels.");
+ const sc2=scenarioTest();if(sc2&&sc2.flipped)out.push("Optimism check: your lean depends on an optimistic rating ("+sc2.factor+" for "+sc2.lead+"). Knock it down 20% and the answer flips - verify that estimate.");
+ if(!out.length)out.push("No obvious bias pattern in your inputs. Still worth a gut-check: would you defend these ratings to a skeptical friend?");
+ return out;}
+function tradeoffs(oid){const arr=S.criteria.map(c=>({name:c.name,impact:c.weight*(S.ratings[oid][c.id]-5),r:S.ratings[oid][c.id]}));
+ return{gains:arr.filter(x=>x.r>=6).sort((a,b)=>b.impact-a.impact).slice(0,3),gives:arr.filter(x=>x.r<=4).sort((a,b)=>a.impact-b.impact).slice(0,3)};}
+function driverBar(label,v){var pct=Math.round((v||0)*100);var col=pct>=60?'var(--good)':pct>=33?'var(--warn)':'var(--bad)';
+ return `<div style="display:grid;grid-template-columns:1fr 96px;gap:10px;align-items:center;margin:6px 0"><div style="font-size:.8rem;color:var(--muted)">${label}</div><div style="height:7px;background:#0a0e13;border:1px solid var(--line);border-radius:5px;overflow:hidden"><i style="display:block;height:100%;width:${pct}%;background:${col}"></i></div></div>`;}
+function fragility(){const rank=rankAll(true);if(rank.length<2)return{score:88,label:'Solid',color:'var(--good)',parts:{margin:1,flip:1,certain:1}};
+ const lead=rank[0],second=rank[1];const gap=lead.score-second.score;
+ const lb=band(lead.o.id),sb=band(second.o.id);
+ const overlap=Math.max(0,Math.min(lb.hi,sb.hi)-Math.max(lb.lo,sb.lo));const rng=((lb.hi-lb.lo)+(sb.hi-sb.lo))/2||1;
+ const overlapFrac=Math.min(1.4,overlap/rng);const df=decidingFactor();const hinge=df?df.delta:6;
+ const margin=Math.min(1,gap/3),flip=Math.min(1,hinge/4),certain=Math.max(0,1-overlapFrac);
+ let robust=margin*0.45+flip*0.35+certain*0.20;
+ const score=Math.max(4,Math.min(98,Math.round(robust*100)));
+ const label=score>=67?'Solid':score>=40?'Tentative':'Fragile';
+ const color=score>=67?'var(--good)':score>=40?'var(--warn)':'var(--bad)';
+ return{score,label,color,parts:{margin,flip,certain}};}
+
+/* ---- SVG gauge ---- */
+function gaugeSVG(score,color){const cx=120,cy=120,r=92,sw=18;
+ const ang=v=>Math.PI*(1-Math.max(0,Math.min(100,v))/100);
+ const pt=(v,rad)=>[cx+rad*Math.cos(ang(v)),cy-rad*Math.sin(ang(v))];
+ const arc=(a,b,col,wd)=>{const p1=pt(a,r),p2=pt(b,r);return `<path d="M ${p1[0].toFixed(1)} ${p1[1].toFixed(1)} A ${r} ${r} 0 0 1 ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}" fill="none" stroke="${col}" stroke-width="${wd||sw}" stroke-linecap="round"/>`;};
+ const nt=pt(score,r-18),dt=pt(score,r);
+ return `<svg viewBox="0 0 240 172" width="222" height="159" aria-label="how solid gauge">
+   <defs>
+     <filter id="gsh" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#000" flood-opacity="0.45"/></filter>
+     <filter id="gglow" x="-70%" y="-70%" width="240%" height="240%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+   </defs>
+   ${arc(0,100,'#1c2735',sw+4)}
+   <g filter="url(#gsh)">${arc(0,40,'#f85149')}${arc(40,67,'#f0883e')}${arc(67,100,'#3fb950')}</g>
+   <line x1="${cx}" y1="${cy}" x2="${nt[0].toFixed(1)}" y2="${nt[1].toFixed(1)}" stroke="${color}" stroke-width="4" stroke-linecap="round"/>
+   <circle cx="${dt[0].toFixed(1)}" cy="${dt[1].toFixed(1)}" r="8" fill="${color}" stroke="#0b0f15" stroke-width="2.5" filter="url(#gglow)"/>
+   <circle cx="${cx}" cy="${cy}" r="7" fill="#0b0f15" stroke="${color}" stroke-width="3"/>
+   <text x="${cx}" y="150" text-anchor="middle" font-size="44" font-weight="800" fill="${color}" font-family="Segoe UI,Arial" filter="url(#gglow)">${score}</text>
+   <text x="${cx}" y="167" text-anchor="middle" font-size="12" fill="#93a1b2" font-family="Segoe UI,Arial">out of 100</text>
+ </svg>`;}
+/* ---- SVG radar ---- */
+function radarSVG(){const cs=S.criteria.slice(0,7);const n=cs.length;if(n<3)return'';const cx=170,cy=150,R=92;
+ const cols=['#7ee787','#6ea8fe','#bc8cff','#f0883e'];
+ const pt=(i,val)=>{const a=-Math.PI/2+i*2*Math.PI/n;const rr=R*val/10;return[cx+rr*Math.cos(a),cy+rr*Math.sin(a)];};
+ let s=`<svg viewBox="-30 6 400 300" width="400" height="300" style="max-width:100%" aria-label="options radar">`;
+ for(let g=2;g<=10;g+=2){let p=cs.map((c,i)=>pt(i,g).join(',')).join(' ');s+=`<polygon points="${p}" fill="none" stroke="#2a333f" stroke-width="1"/>`;}
+ cs.forEach((c,i)=>{const[x,y]=pt(i,11);const[ax,ay]=pt(i,10);s+=`<line x1="${cx}" y1="${cy}" x2="${ax}" y2="${ay}" stroke="#2a333f"/><text x="${x}" y="${y+3}" font-size="10.5" fill="#aeb9c6" text-anchor="${x<cx-10?'end':x>cx+10?'start':'middle'}" font-family="Segoe UI,Arial">${esc(c.name.length>20?c.name.slice(0,19)+'…':c.name)}</text>`;});
+ S.options.slice(0,4).forEach((o,oi)=>{const col=cols[oi%4];const p=cs.map((c,i)=>pt(i,S.ratings[o.id][c.id]??5).join(',')).join(' ');s+=`<polygon points="${p}" fill="${col}" fill-opacity="0.14" stroke="${col}" stroke-width="2"/>`;});
+ s+=`</svg>`;
+ const legend=S.options.slice(0,4).map((o,oi)=>`<span class="chip" style="cursor:default;border-color:${cols[oi%4]}"><span style="color:${cols[oi%4]}">●</span> ${esc(o.name)}</span>`).join('');
+ return `<div style="text-align:center">${s}</div><div style="text-align:center">${legend}</div>`;}
+
+/* ===================== STEP 4: REASON ===================== */
+/* Live CrewAI agents: paste your deployed endpoint URL below to make the agents live.
+   Leave it empty to use the on-device (rule-based) preview. The app always falls back to rules if the call fails. */
+const AGENTS_API="https://xal2euj6wocadgsj3wfjc2hnhm0qqniu.lambda-url.us-east-1.on.aws/";
+function buildDecisionPayload(){const rank=rankAll(true);return {decision:S.decision,options:S.options.map(o=>o.name).join('; '),factors:S.criteria.map(c=>c.name+' ('+c.weight+')').join(', '),leading_option:rank[0]?rank[0].o.name:''};}
+function renderAgentSections(dt){
+ const bs=(dt.blind_spots||[]).map(x=>`<div class="muted" style="margin:4px 0">• ${esc(x)}</div>`).join('')||'<div class="muted">none</div>';
+ const tg=((dt.tradeoffs&&dt.tradeoffs.gains)||[]).map(x=>`<div class="gain">▲ ${esc(x)}</div>`).join('');
+ const tv=((dt.tradeoffs&&dt.tradeoffs.gives_up)||[]).map(x=>`<div class="give">▼ ${esc(x)}</div>`).join('');
+ const pm=(dt.premortem||[]).map(x=>`<div class="muted" style="margin:4px 0">• ${esc(x)}</div>`).join('')||'<div class="muted">none</div>';
+ return `<div style="margin-top:8px;font-weight:700;color:var(--purple)">🧭 Blind-spot Finder</div><div class="hint">Considerations you did not list.</div>${bs}`+
+  `<div style="margin-top:10px;font-weight:700;color:var(--accent)">⚖️ Tradeoff Explainer</div><div class="hint">What your leading option gains and gives up.</div>${tg}${tv}`+
+  `<div style="margin-top:10px;font-weight:700;color:var(--warn)">☠️ Premortem Analyst</div><div class="hint">How your leading option could fail within a year.</div>${pm}`;}
+function renderLiveAgents(dt){return renderAgentSections(dt);}
+function localAgents(){const rank=rankAll(true);const lead=rank[0];if(!lead)return {blind_spots:[],tradeoffs:{gains:[],gives_up:[]},premortem:[]};
+ const to=tradeoffs(lead.o.id);const T=TYPES[S.type];const sc=scenarioTest();
+ const bs=[];if(T&&T.hidden)T.hidden.slice(0,3).forEach(h=>bs.push(h));
+ bs.push("Opportunity cost: what you give up by not choosing the other options.");
+ if(S.options.some(function(x){return (S.conf[x.id]||0.6)<0.5;}))bs.push("Some ratings are low-confidence guesses worth verifying.");
+ const gains=to.gains.slice(0,3).map(g=>"Strong on "+g.name+".");
+ const gup=to.gives.slice(0,3).map(g=>"Weaker on "+g.name+".");
+ const weak=to.gives[0]?to.gives[0].name:"a factor you value";
+ const pm=["A year in, "+weak+" turns out worse than you hoped and starts to wear on you."];
+ if(sc&&sc.flipped)pm.push("Your lead rests on an optimistic "+sc.factor+" rating; 20% lower and the ranking flips.");
+ pm.push("A factor you did not list (for example "+((T&&T.hidden&&T.hidden[0])||"who else is affected")+") turns out to matter more than expected.");
+ return {blind_spots:bs.slice(0,5),tradeoffs:{gains:gains,gives_up:gup},premortem:pm.slice(0,3)};}
+function liveContentful(dt){if(!dt)return false;var b=(dt.blind_spots||[]).length,p=(dt.premortem||[]).length,g=(((dt.tradeoffs||{}).gains)||[]).length,v=(((dt.tradeoffs||{}).gives_up)||[]).length;return (b+p+g+v)>=2;}
+function liveAgents(){if(!AGENTS_API)return;const box=$("agentsBox"),note=$("agentsNote");if(!box)return;
+ if(note)note.textContent='Calling the live CrewAI agents (this can take up to a minute)...';
+ fetch(AGENTS_API,{method:'POST',body:JSON.stringify(buildDecisionPayload())})
+  .then(function(r){return r.json();}).then(function(dt){
+    if(!liveContentful(dt)){if(note)note.textContent='Live agents returned nothing this time, so showing the on-device version below.';return;}
+    box.innerHTML=renderLiveAgents(dt);if(note)note.textContent='Live, generated by the CrewAI agents.';})
+  .catch(function(){if(note)note.textContent='Live agents unavailable right now, so showing the on-device version below.';});}
+
+function compareView(){const cs=S.criteria,opts=S.options;if(!cs.length||!opts.length)return '';
+ const cols=['#7ee787','#6ea8fe','#bc8cff','#f0883e'];const tally={};
+ const rows=cs.map(function(c){let best=-1,bv=-1;opts.forEach(function(o,i){const v=S.ratings[o.id][c.id]??5;if(v>bv){bv=v;best=i;}});tally[best]=(tally[best]||0)+1;
+   const obars=opts.slice(0,4).map(function(o,i){const v=S.ratings[o.id][c.id]??5;const col=cols[i%4];
+     return `<div style="display:grid;grid-template-columns:130px 1fr 26px;gap:8px;align-items:center;margin:4px 0"><span class="muted" style="font-size:.78rem">${esc(o.name)}${i===best?' 🏆':''}</span><div class="bar" style="margin:0"><i style="width:${v*10}%;background:${col};opacity:${i===best?1:.5}"></i></div><span style="font-size:.78rem;font-weight:800;color:${col}">${v}</span></div>`;}).join('');
+   return `<div style="margin:10px 0;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:var(--panel2)"><div class="row" style="justify-content:space-between"><b style="font-size:.88rem">${esc(c.name)}</b><span class="pill">importance ${c.weight}/5</span></div>${obars}</div>`;}).join('');
+ const tallyLine=opts.slice(0,4).map(function(o,i){return `${esc(o.name)}: ${tally[i]||0}`;}).join('  ·  ');
+ return `<div class="muted" style="margin:6px 0 8px">A 🏆 marks the option that scores highest on each factor. The importance tag shows how much that factor counts toward the final result.</div><div class="banner good" style="margin-bottom:10px;font-size:.85rem"><b>Factors won:</b> ${tallyLine}</div>${rows}`;}
+function regretFlips(){const base=rankAll(false)[0].o.id;const h=S.horizon;S.horizon='long';const L=rankAll(true)[0].o.id;S.horizon='short';const Sh=rankAll(true)[0].o.id;S.horizon=h;return (L!==base)||(Sh!==base);}
+function viewReason(){
+ S._stress=null;
+ const rank=rankAll(true);const lead=rank[0],second=rank[1];S.leaning=lead.o.id;
+ const lb=band(lead.o.id),sb=second?band(second.o.id):null;
+ const gap=second?(lead.score-second.score):lead.score;const overlap=sb&&(lb.lo<=sb.hi&&sb.lo<=lb.hi);
+ const close=second&&(gap<0.8||overlap);const df=decidingFactor();const fr=fragility();const ph=pairHinge();const sc=scenarioTest();const asm=challengeAssumptions();const stk=simulateStakeholders();const bias=auditBias();
+ const bars=rank.map((r,i)=>{const b=band(r.o.id);const col=i===0?'var(--accent2)':(i===rank.length-1?'var(--warn)':'var(--accent)');
+   return `<div class="win ${i===0?'lead':''}"><div class="row" style="justify-content:space-between"><b>${i===0?'▶ ':''}${esc(r.o.name)}</b><span class="pill ${i===0?'':'accent'}">${r.score.toFixed(1)}/10${i===0?' · leaning':''}</span></div>
+     <div class="bar"><i style="width:${r.score*10}%;background:${col}"></i></div>
+     <div class="muted">Likely range: ${b.lo.toFixed(1)} – ${b.hi.toFixed(1)}</div></div>`;}).join('');
+ const to=tradeoffs(lead.o.id);
+ return `
+ <div class="card">
+   <h1>From confusion to clarity</h1>
+   <div class="muted">Step 4 of 5. Your decision, made clear. Read the short takeaway, open any section to go deeper, then choose in the next step.</div>
+   <div class="muted" style="margin-top:4px">Your decision: "${esc(S.decision)}"</div>
+   ${S._sample?`<div class="card" style="border-color:var(--accent);margin-top:12px">
+     <div style="font-weight:700;color:var(--accent)">📘 Guided sample: Maya's decision</div>
+     <div class="muted" style="margin-top:6px">Maya is a final-year student. She has a $75k job offer in Austin that expires in two weeks, and a place in a one-year master's. The real question: take money and experience now, or invest a year in a credential that may pay off later. We set up her three options and the factors that usually matter here (long-term earning, learning, money risk now, freedom, stress, and meaning), and rated each from her point of view.</div>
+     <div class="muted" style="margin-top:6px"><b>This is a demo, so nothing is saved. Try these:</b> 1) open "Stress-test" below and drag a slider to watch her leading option flip. 2) open "Future-Self / Regret lens" to see how the answer shifts over 10 years. 3) open "AI second opinions" to see the agents challenge the choice. When you are ready, start your own decision.</div>
+   </div>`:''}
+   <div class="banner ${close?'warn':'good'}" style="margin-top:12px;font-size:1.02rem">
+     <b>In short:</b> you are leaning toward <b>${esc(lead.o.name)}</b>. ${close?'But it is a close call':'It leads clearly'}${df?`, and it depends most on <b>${esc(df.crit.name)}</b>`:''}. You decide, not the app.
+   </div>
+   <div class="toprow" style="margin-top:14px">
+     <div class="card" style="margin:0"><h3 style="text-align:left">⚖️ How solid is this choice?</h3>
+       <div class="row" style="justify-content:space-between;align-items:center;margin-top:8px">
+         <div><span style="font-size:2.7rem;font-weight:800;color:${fr.color};line-height:1">${fr.score}</span><span class="muted"> / 100</span></div>
+         <span class="pill" style="color:${fr.color};border-color:${fr.color};background:transparent;font-size:.95rem;padding:6px 14px">${fr.label}</span>
+       </div>
+       <div style="position:relative;height:14px;border-radius:8px;margin:14px 0 4px;background:linear-gradient(90deg,#f85149 0%,#f85149 40%,#f0883e 40%,#f0883e 67%,#3fb950 67%,#3fb950 100%)">
+         <div style="position:absolute;top:-5px;left:calc(${fr.score}% - 2px);width:4px;height:24px;background:#fff;border-radius:3px;box-shadow:0 0 8px rgba(0,0,0,.85)"></div>
+       </div>
+       <div class="row" style="justify-content:space-between"><span class="muted" style="font-size:.7rem">Fragile</span><span class="muted" style="font-size:.7rem">Tentative</span><span class="muted" style="font-size:.7rem">Solid</span></div>
+       <div style="margin-top:14px">
+         <div class="muted" style="font-size:.75rem;margin-bottom:2px">What drives this score</div>
+         ${driverBar('How far ahead your top option is',fr.parts.margin)}
+         ${driverBar('How hard it is to flip',fr.parts.flip)}
+         ${driverBar('How sure your estimates are',fr.parts.certain)}
+       </div>
+       <div class="hint" style="margin-top:10px">${fr.label==='Fragile'?'Small changes flip your answer. Gather a bit more info before committing.':fr.label==='Tentative'?'Reasonably clear, but worth a quick stress-test below.':'Robust to how you weigh things. You can move with confidence.'}</div>
+     </div>
+     <div class="card" style="margin:0;border-color:var(--purple)"><h3>🎯 The Hinge: what your decision turns on</h3>
+       ${df?`<p>Your lean toward <b>${esc(lead.o.name)}</b> hinges on <b>${esc(df.crit.name)}</b>. Value it just <b>${df.delta} point${df.delta>1?'s':''} ${df.dir}</b> and your best option flips.</p>`:(ph?`<p>No single factor flips it, but it is not bullet-proof: your answer flips if <b>${esc(ph.a)}</b> and <b>${esc(ph.b)}</b> shift together (a combined ${ph.cost}-point move). That is a factor interaction.</p>`:`<p>No single factor or pair flips the result within a reasonable range - your lean toward <b>${esc(lead.o.name)}</b> is robust.</p>`)}
+       ${(df&&ph)?`<div class="hint" style="margin-top:6px">It is also sensitive to a <b>pair</b>: ${esc(ph.a)} and ${esc(ph.b)} moving together (combined ${ph.cost} points).</div>`:''}
+       ${df?`<div style="margin-top:8px;padding:9px 11px;border:1px solid var(--purple);border-radius:10px;background:rgba(188,140,255,.08);font-size:.82rem"><b style="color:var(--purple)">Do this before you commit:</b> get one concrete fact about <b>${esc(df.crit.name)}</b>. That single factor is what your choice rests on.</div>`:''}
+       <div class="hint">How this was worked out: we nudged each factor's importance and found the smallest change that flips your top choice. That is exactly where to focus your thinking.</div>
+     </div>
+   </div>
+   <h2>How each option scores</h2>
+   <div class="muted">Weighted by what matters to you. Fully transparent: change a weight, and watch it move.</div>
+   <div style="margin-top:10px">${bars}</div>
+ </div>
+ <details class="card"><summary>📊 Compare options factor by factor <span style="font-weight:400;color:var(--muted)">· who wins on each factor</span></summary>
+   <div style="margin-top:6px">${compareView()}</div>
+   <details style="margin-top:8px"><summary class="muted" style="font-weight:600">Show radar chart (advanced view)</summary>
+     <div class="muted" style="margin-top:6px">Each option as a shape across all factors. Big balanced shapes are all-rounders; spiky ones are specialists.</div>
+     ${radarSVG()}
+   </details>
+ </details>
+ <details class="card"><summary>🔭 Future-self regret lens <span style="font-weight:400;color:var(--muted)">· ${regretFlips()?'your answer can shift across time':'holds across time horizons'}</span></summary>
+   <div class="muted">This is the WRAP "attain distance" step. Decisions made in the moment over-weight today, so see your answer through a longer lens (it re-weights short and long-term factors).</div>
+   <div class="row" style="margin-top:10px"><div class="seg">
+     <button class="${S.horizon==='short'?'on':''}" onclick="setHorizon('short')">Right now (12 mo)</button>
+     <button class="${S.horizon==='base'?'on':''}" onclick="setHorizon('base')">Balanced</button>
+     <button class="${S.horizon==='long'?'on':''}" onclick="setHorizon('long')">Future self (10 yr)</button>
+   </div></div>
+   <div class="hint" style="margin-top:8px">${horizonNote()}</div>
+ </details>
+ <div class="card"><h3>⚖️ What choosing ${esc(lead.o.name)} gains and gives up</h3>
+   <div class="tradeoff"><div><div class="muted">You gain</div>${to.gains.length?to.gains.map(g=>`<div class="gain">▲ ${esc(g.name)}</div>`).join(''):'<div class="muted">No clear strengths.</div>'}</div>
+     <div><div class="muted">You give up</div>${to.gives.length?to.gives.map(g=>`<div class="give">▼ ${esc(g.name)}</div>`).join(''):'<div class="muted">No major sacrifices flagged.</div>'}</div></div>
+   <div class="hint">Naming what you give up is how you avoid regret later.</div>
+ </div>
+ <details class="card"><summary>🤖 AI second opinions: Blind-spot Finder, Tradeoff Explainer, Premortem Analyst</summary>
+   <div class="hint" id="agentsNote" style="margin-top:6px">${S._sample?'Output from the CrewAI agents for this sample, shown instantly.':(AGENTS_API?'Calling the live CrewAI agents (this can take up to a minute)...':'On-device preview (rule-based). Connect the deployed endpoint to run the real CrewAI agents.')}</div>
+   <div id="agentsBox">${S._sample?renderAgentSections(SAMPLE_AGENTS):renderAgentSections(localAgents())}</div>
+ </details>
+ <details class="card"><summary>🧪 Scenario check <span style="font-weight:400;color:var(--muted)">· ${sc?(sc.flipped?'it flips under a 20% knock':'it holds under a 20% knock'):'what if a guess is off'}</span></summary>
+   <div class="muted">Your lean rests most on your single highest rating. We knock that one rating down 20% (a realistic dose of over-optimism) and re-run the decision.</div>
+   ${sc?`<div class="banner ${sc.flipped?'warn':'good'}" style="margin-top:10px">${sc.flipped?`<b style="color:var(--warn)">↺ It flips.</b> If <b>${esc(sc.factor)}</b> for <b>${esc(sc.lead)}</b> is 20% lower (${sc.from} → ${sc.to} out of 10), your best option becomes <b>${esc(sc.newLeader)}</b>. Your lean is riding on an optimistic estimate, so double-check that number before you commit.`:`<b style="color:var(--good)">It holds.</b> Even if <b>${esc(sc.factor)}</b> for <b>${esc(sc.lead)}</b> is 20% lower (${sc.from} → ${sc.to} out of 10), <b>${esc(sc.lead)}</b> still leads. Your answer is not resting on one optimistic guess.`}</div>`:''}
+ </details>
+ <details class="card"${S._sample?' open':''}><summary>🔬 Stress-test it <span style="font-weight:400;color:var(--muted)">· drag a slider, watch it hold or flip</span></summary>
+   <p class="muted" style="margin-top:8px">Move a factor's importance and see if your answer survives. If it flips easily, the call is fragile, so gather more information before committing.</p>
+   <div id="whatif" style="margin-top:10px">${S.criteria.map(function(c){var sv=(S._stress&&S._stress[c.id]!=null)?S._stress[c.id]:c.weight;return `<div class="slider-row"><span>${esc(c.name)}</span><input type="range" min="0" max="5" step="1" value="${sv}" oninput="this.nextElementSibling.textContent=this.value;setStress('${c.id}',this.value)"><span class="val">${sv}</span></div>`;}).join('')}</div>
+   <div class="row" style="margin-top:8px;justify-content:space-between"><span class="hint" style="margin:0">This is a hypothetical. Your real weights are not changed.</span><button class="btn ghost sm" onclick="resetStress()">↺ Reset to my weights</button></div>
+   <div id="whatifOut" class="banner good" style="margin-top:8px">Move a slider to test a hypothetical. Your real weights stay exactly as you set them.</div>
+ </details>
+ <div class="row"><button class="btn ghost" onclick="S.step=3;render()">← Adjust ratings</button>${S._sample?`<button class="btn" onclick="startScratch()">Start my own decision →</button>`:`<button class="btn" onclick="S.step=5;render();safeScroll()">Make my call →</button>`}</div>`;
+}
+function setHorizon(h){S.horizon=h;render();safeScroll();}
+function horizonNote(){const baseLead=rankAll(false)[0];const cur=rankAll(true)[0];
+ if(S.horizon==='base')return `Balanced view: your lean is <b>${esc(cur.o.name)}</b>.`;
+ const flip=baseLead.o.id!==cur.o.id;const lensName=S.horizon==='long'?'10-year':'12-month';
+ return flip?`Through a <b>${lensName}</b> lens your answer changes to <b>${esc(cur.o.name)}</b> - a sign short-term feelings and long-term interests pull different ways. Worth sitting with.`:`Through a <b>${lensName}</b> lens your answer stays <b>${esc(cur.o.name)}</b> - it holds across time horizons.`;}
+function stressRank(){const saved=S.criteria.map(function(c){return c.weight;});S.criteria.forEach(function(c){if(S._stress&&S._stress[c.id]!=null)c.weight=S._stress[c.id];});const r=rankAll(true);S.criteria.forEach(function(c,i){c.weight=saved[i];});return r;}
+function setStress(id,v){if(!S._stress)S._stress={};S._stress[id]=+v;refreshWhatif();}
+function resetStress(){S._stress=null;const rows=document.querySelectorAll('#whatif input[type=range]');S.criteria.forEach(function(c,i){if(rows[i]){rows[i].value=c.weight;if(rows[i].nextElementSibling)rows[i].nextElementSibling.textContent=c.weight;}});const out=$("whatifOut");if(out){out.className='banner good';out.innerHTML='Move a slider to test a hypothetical. Your real weights stay exactly as you set them.';}}
+function refreshWhatif(){const rank=stressRank();const out=$("whatifOut");if(!out)return;const lead=rank[0];const changed=lead.o.id!==S.leaning;
+ out.className='banner '+(changed?'warn':'good');
+ out.innerHTML=changed?`<b style="color:var(--warn)">↺ In this hypothetical, your answer becomes ${esc(lead.o.name)}.</b> Your lean is sensitive to how you weigh things, so verify your assumptions. Your real weights are unchanged.`:`<b style="color:var(--good)">Still ${esc(lead.o.name)} in this hypothetical.</b> Your lean holds up, a good robustness sign. Your real weights are unchanged.`;}
+
+/* ===================== STEP 5: DECIDE ===================== */
+function viewDecide(){
+ const rank=rankAll(true);const lead=rank[0];const steps=actionSteps(lead.o.name);
+ return `
+ <div class="card">
+   <h1>Your call, not Aristotle's</h1>
+   <div class="muted">Step 5 of 5. Make your choice and write down why.${S._sample?' This is the sample, so it will not be saved.':' It gets saved so you can look back later.'}</div>
+   ${S._sample?`<div class="banner accent">📘 You are finishing the sample. Make a call to see the final step, then press "＋ New" to do your own.</div>`:''}
+   <div class="banner good"><b>This is the human-in-the-loop moment.</b> Aristotle structured the decision and surfaced the tradeoffs. The choice itself is yours. Only you live with the consequences and hold context no model has.</div>
+   <label class="fld">Which option are you choosing?</label>
+   <select id="dPick">${S.options.map(o=>`<option value="${o.id}" ${(S.committed||lead.o.id)===o.id?'selected':''}>${esc(o.name)}</option>`).join('')}</select>
+   <label class="fld">Why - in your own words (recorded so you can revisit it)</label>
+   <textarea class="input" id="dWhy" rows="2" placeholder="I'm choosing this because…">${esc(S.because)}</textarea>
+   <label class="fld">☠️ Premortem: imagine it's a year later and this choice failed. Why did it go wrong?</label>
+   <textarea class="input" id="dPre" rows="2" placeholder="It failed because…">${esc(S.premortem)}</textarea>
+   <div class="hint">Imagining failure in advance (“prospective hindsight”) spots ~30% more risks. It's the cheapest insurance you'll buy today.</div>
+   <label class="fld">What would change your mind? (a pre-commitment against hindsight bias)</label>
+   <textarea class="input" id="dChange" rows="2" placeholder="I'd reconsider if…">${esc(S.changeMind)}</textarea>
+   <button class="btn" style="margin-top:12px" onclick="commit()">✓ Lock in my decision &amp; save to journal</button>
+ </div>
+ <div class="card"><h3>🚀 Turn it into action this week</h3>
+   <div class="muted">Concrete reality checks for <b>${esc(lead.o.name)}</b>:</div>
+   <ol>${steps.map(s=>`<li style="margin:6px 0">${esc(s)}</li>`).join('')}</ol>
+ </div>
+ <div class="card" style="border-color:var(--warn)"><h3>🛡️ Responsible AI, built in</h3>
+   <p class="muted"><b>The risk:</b> a clean score can create false confidence. You might treat the number as “the answer” and stop thinking.</p>
+   <p class="muted"><b>How we reduce it:</b> Aristotle shows uncertainty ranges (not point answers), flags close calls, headlines a Fragility Score, runs a stress-test that reveals fragile results, and a regret lens that surfaces conflicting time horizons.</p>
+   <p class="muted"><b>What the AI does NOT do:</b> make the decision. It cannot weigh your values, gut, or private context, so the final choice, recorded in your words, stays with you.</p>
+ </div>
+ <div class="row"><button class="btn ghost" onclick="S.step=4;render()">← Back to reasoning</button></div>`;
+}
+function actionSteps(name){const generic=[`Talk to one person who actually chose "${name}" - ask what surprised them.`,`Write the single biggest assumption behind "${name}" and find one fact to test it.`,`Put a real decide-by date on your calendar so this doesn't drift.`];
+ const map={"grad-job-startup":[`Estimate your real runway in months (savings ÷ monthly spend) before committing to "${name}".`,`Message 2 people doing "${name}" now; ask the honest downside.`,`List what you give up for a year by choosing "${name}" - can you accept it?`],
+  "offer-a-b":[`Ask for a 15-min call with your would-be manager - the manager matters most.`,`Compare TOTAL comp adjusted for cost of living, not base salary.`,`Write the worst realistic 6 months at "${name}" - could you live with it?`],
+  "move-city":[`Price one month of real life in the new place (rent + transport + food).`,`Apply the 2-year regret test: which choice would you regret more?`,`Talk to someone who made a similar move about what they underestimated.`],
+  "degree-bootcamp":[`Find 3 job postings in your target role and read what they actually require.`,`Compute total cost (and debt) vs. a realistic first-year salary for "${name}".`,`Be honest about completion risk - do you finish self-directed things?`]};
+ return map[S.type]||generic;}
+function commit(){const pick=$("dPick").value;S.committed=pick;S.because=$("dWhy").value.trim();S.premortem=$("dPre").value.trim();S.changeMind=$("dChange").value.trim();
+ const rank=rankAll(true);const o=S.options.find(x=>x.id===pick);const fr=fragility();
+ if(S._sample){if($('stickybar'))$('stickybar').innerHTML='';
+   $("app").innerHTML=`<div class="fade"><div class="card"><h1>That is the full flow 🎉</h1>
+     <div class="banner good">You just walked Maya's sample decision end to end: frame it, weigh what matters, rate the options, see the Hinge and how solid the choice is, stress-test it, and make the call. Sample runs are not saved to your journal.</div>
+     <p>Now try it with a real decision of your own. It takes about two minutes.</p>
+     <div class="row" style="margin-top:8px"><button class="btn" onclick="startScratch()">＋ Start my own decision</button><button class="btn ghost" onclick="go('hero')">Back to home</button></div></div></div>`;safeScroll();return;}
+ const entry={id:uid(),when:Date.now(),decision:S.decision,type:S.type,choice:o?o.name:'',leaning:(rank[0]&&rank[0].o.name)||'',
+   because:S.because,premortem:S.premortem,changeMind:S.changeMind,fragility:fr.score,
+   options:S.options.map(x=>({name:x.name,score:+scoreOf(x.id,true).toFixed(1)}))};
+ const j=DB.get(JKEY(),[]);j.unshift(entry);DB.set(JKEY(),j);
+ const matched=o&&rank[0]&&o.id===rank[0].o.id;toast('Decision saved to your journal');
+ $("app").innerHTML=`<div class="fade"><div class="card"><h1>Decision locked 🎯</h1>
+   <div class="banner good"><b>You chose: ${esc(o?o.name:'')}</b>${matched?', matching the analysis.':'. Going against the lean is valid here, because you hold context the model does not.'}</div>
+   ${S.because?'<p><b>Your reason:</b> '+esc(S.because)+'</p>':'<p class="muted">No reason recorded. Future-you will want one.</p>'}
+   ${S.premortem?`<p><b>Biggest risk you named:</b> ${esc(S.premortem)}</p>`:''}
+   ${S.changeMind?`<p><b>You'll reconsider if:</b> ${esc(S.changeMind)}</p>`:''}
+   <p class="muted">Saved to your decision journal so you can revisit the reasoning, not just the outcome.</p>
+   <div class="row" style="margin-top:8px"><button class="btn" onclick="renderJournal()">📓 View my decisions</button><button class="btn ghost" onclick="startScratch()">＋ New decision</button></div></div></div>`;safeScroll();}
+
+/* ===================== JOURNAL ===================== */
+function renderJournal(){if($('stickybar'))$('stickybar').innerHTML='';const j=DB.get(JKEY(),[]);
+ $("app").innerHTML=`<div class="fade"><div class="card"><h1>📓 My decisions</h1>
+   <div class="muted">A record of what you decided and why. Judge decisions by your reasoning, not just by how they turned out.</div>
+   ${j.length?'':'<p class="muted" style="margin-top:10px">No decisions yet. <a href="#" onclick="startScratch();return false">Work through your first one →</a></p>'}
+   ${j.map(e=>`<div class="win" style="margin-top:12px"><div class="row" style="justify-content:space-between"><b>${esc(e.decision)}</b><span class="muted">${new Date(e.when).toLocaleDateString()}</span></div>
+     <div style="margin:6px 0"><span class="pill">Chose: ${esc(e.choice)}</span> ${e.leaning&&e.leaning!==e.choice?`<span class="pill warn">analysis leaned: ${esc(e.leaning)}</span>`:''} ${e.fragility!=null?`<span class="pill ${e.fragility>=67?'':e.fragility>=40?'accent':'bad'}">robustness ${e.fragility}/100</span>`:''}</div>
+     ${e.because?`<div class="muted">Why: ${esc(e.because)}</div>`:''}
+     ${e.premortem?`<div class="muted">Top risk: ${esc(e.premortem)}</div>`:''}
+     ${e.changeMind?`<div class="muted">Reconsider if: ${esc(e.changeMind)}</div>`:''}
+     <div class="muted" style="margin-top:4px">${e.options.map(o=>esc(o.name)+' '+o.score).join(' · ')}</div>
+     <button class="btn sm ghost" style="margin-top:8px" onclick="delEntry('${e.id}')">Delete</button></div>`).join('')}
+   <div class="row" style="margin-top:16px"><button class="btn" onclick="startScratch()">＋ New decision</button><button class="btn ghost" onclick="go('hero')">Home</button></div></div></div>`;safeScroll();}
+function delEntry(id){DB.set(JKEY(),DB.get(JKEY(),[]).filter(e=>e.id!==id));renderJournal();}
+
+/* ===================== INIT ===================== */
+boot();
+</script></body></html>
